@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-benchmark-lab"
+version = "1.0.0"
+description = "Hardware-aware local LLM discovery, recommendation, benchmarking and comparison platform"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+ai-benchmark-lab = "run:main"
+
+[tool.setuptools]
+packages = ["backend"]
+py-modules = ["run"]

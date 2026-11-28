@@ -1,0 +1,26 @@
+{
+  "host": "127.0.0.1",
+  "port": 8787,
+  "telemetry_interval_ms": 1000,
+  "default_profile": "standard",
+  "max_workers": 1,
+  "allow_downloads": true,
+  "openai_endpoints": [
+    {
+      "name": "lmstudio",
+      "base_url": "http://localhost:1234",
+      "api_key": ""
+    },
+    {
+      "name": "my-llama-server",
+      "base_url": "http://localhost:8080",
+      "api_key": ""
+    }
+  ],
+  "judge": {
+    "enabled": false,
+    "base_url": "",
+    "api_key": "",
+    "model": ""
+  }
+}

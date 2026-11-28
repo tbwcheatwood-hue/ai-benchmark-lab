@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="200" viewBox="0 0 1000 200" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#7c5cff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="200" fill="#0b0e14"/>
+  <rect x="0" y="0" width="1000" height="6" fill="url(#b)"/>
+  <rect x="40" y="55" width="90" height="90" rx="20" fill="url(#b)"/>
+  <text x="85" y="112" text-anchor="middle" fill="#fff" font-size="34" font-weight="800">AI</text>
+  <text x="155" y="95" fill="#e6edf7" font-size="40" font-weight="800">AI Benchmark Lab</text>
+  <text x="155" y="128" fill="#8b98b4" font-size="18">Hardware-aware local LLM discovery · recommendation · benchmarking · comparison</text>
+  <text x="155" y="158" fill="#22d3ee" font-size="14" font-family="monospace">zero dependencies · local-only · no cloud APIs · multi-GPU aware</text>
+  <rect x="0" y="194" width="1000" height="6" fill="url(#b)"/>
+</svg>

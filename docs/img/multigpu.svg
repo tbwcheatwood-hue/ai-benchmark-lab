@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0e14"/><stop offset="1" stop-color="#121722"/>
+    </linearGradient>
+    <style>
+      .t{fill:#e6edf7;font-size:13px;font-weight:600}
+      .s{fill:#8b98b4;font-size:11px}
+      .lbl{fill:#8b98b4;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+      .gpu{fill:#0e2233;stroke:#22d3ee;stroke-width:1.5}
+      .igpu{fill:#1a1430;stroke:#7c5cff;stroke-width:1.5}
+      .bar{fill:#22d3ee;rx:3}
+      .bar2{fill:#4f8cff;rx:3}
+    </style>
+  </defs>
+  <rect width="1000" height="360" fill="url(#bg3)"/>
+  <text x="30" y="40" class="t" style="font-size:20px">Multi-GPU Integrity (dual RTX 3050 6GB + iGPU)</text>
+  <text x="30" y="62" class="s">Each GPU keeps its own VRAM limit, utilization and temperature. No synthetic “combined GPU”.</text>
+
+  <!-- GPU0 -->
+  <rect class="gpu" x="30" y="90" width="290" height="220" rx="10"/>
+  <text x="46" y="118" class="lbl">GPU 0</text>
+  <text x="46" y="142" class="t">NVIDIA RTX 3050</text>
+  <text x="46" y="162" class="s">6144 MB total · independent</text>
+  <rect class="bar" x="46" y="182" width="180" height="14"/>
+  <text x="46" y="214" class="s">VRAM used (device)</text>
+  <rect class="bar2" x="46" y="228" width="90" height="10"/>
+  <text x="46" y="262" class="s">temp · power · util sampled</text>
+  <text x="46" y="282" class="s">per-process not separable</text>
+
+  <!-- GPU1 -->
+  <rect class="gpu" x="355" y="90" width="290" height="220" rx="10"/>
+  <text x="371" y="118" class="lbl">GPU 1</text>
+  <text x="371" y="142" class="t">NVIDIA RTX 3050</text>
+  <text x="371" y="162" class="s">6144 MB total · independent</text>
+  <rect class="bar" x="371" y="182" width="120" height="14"/>
+  <text x="371" y="214" class="s">VRAM used (device)</text>
+  <rect class="bar2" x="371" y="228" width="60" height="10"/>
+  <text x="371" y="262" class="s">temp · power · util sampled</text>
+  <text x="371" y="282" class="s">model split across GPUs</text>
+
+  <!-- iGPU -->
+  <rect class="igpu" x="680" y="90" width="290" height="220" rx="10"/>
+  <text x="696" y="118" class="lbl">iGPU</text>
+  <text x="696" y="142" class="t">AMD Radeon (integrated)</text>
+  <text x="696" y="162" class="s">shared system memory</text>
+  <text x="696" y="190" class="s">vram_total = null (unavailable)</text>
+  <text x="696" y="210" class="s">flagged integrated/shared</text>
+  <text x="696" y="238" class="s">not counted as discrete VRAM</text>
+  <text x="696" y="258" class="s">rocm capability reported</text>
+
+  <text x="30" y="338" class="s">Recommendation math uses per-GPU free VRAM (largest single, then sum across devices) + KV-cache estimate + runtime overhead.</text>
+</svg>

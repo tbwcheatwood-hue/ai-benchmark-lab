@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Benchmark Lab</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <div class="name">Benchmark Lab</div>
+        <div class="ver" id="appVer">v1.0.0</div>
+      </div>
+    </div>
+    <div class="nav-item active" data-page="dashboard"><span class="ico">▣</span> Dashboard</div>
+    <div class="nav-item" data-page="discover"><span class="ico">⌕</span> Model Discovery</div>
+    <div class="nav-item" data-page="recommend"><span class="ico">★</span> Recommendations</div>
+    <div class="nav-item" data-page="installed"><span class="ico">▤</span> Installed Models</div>
+    <div class="nav-item" data-page="benchmark"><span class="ico">⚡</span> Benchmark</div>
+    <div class="nav-item" data-page="capabilities"><span class="ico">◎</span> Capability Tests</div>
+    <div class="nav-item" data-page="queue"><span class="ico">≡</span> Multi-Model Queue</div>
+    <div class="nav-item" data-page="lab"><span class="ico">⚗</span> Optimization Lab</div>
+    <div class="nav-item" data-page="leaderboard"><span class="ico">♛</span> Leaderboards</div>
+    <div class="nav-item" data-page="history"><span class="ico">⧖</span> History</div>
+    <div class="nav-item" data-page="diagnostics"><span class="ico">⚙</span> Diagnostics</div>
+    <div class="spacer"></div>
+    <div class="foot">
+      <div><span class="dot" id="statusDot"></span> <span id="statusText">connecting…</span></div>
+      <div style="margin-top:6px">Local-only · no cloud APIs</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Hardware overview and live monitoring. All telemetry is sampled per-device — multi-GPU setups are never merged into a single virtual GPU.</p>
+        </div>
+        <button class="btn" onclick="App.refreshHardware()">↻ Re-detect hardware</button>
+      </div>
+      <div class="grid cols-4" id="hwStats"></div>
+      <div class="grid cols-2 section-gap">
+        <div class="card">
+          <h3>Live GPU Monitoring <span class="tag badge cyan" id="gpuCountBadge">—</span></h3>
+          <div class="gpu-mon" id="gpuMon"></div>
+        </div>
+        <div class="card">
+          <h3>System</h3>
+          <div id="sysMon"></div>
+          <hr/>
+          <h3>Capabilities</h3>
+          <div class="pill-row" id="capPills"></div>
+          <hr/>
+          <h3>Storage</h3>
+          <div id="storageMon"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCOVER -->
+    <section class="page" id="page-discover">
+      <div class="page-head">
+        <div><h1>Model Discovery</h1><p>Live metadata from Hugging Face, Ollama, LM Studio and configured OpenAI-compatible endpoints. Cached locally with verification timestamps. Nothing is fabricated.</p></div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="discQuery" placeholder="Search models (e.g. qwen3, coder, llama)…" />
+          <button class="primary" onclick="App.discover()">⌕ Discover</button>
+          <label class="check" style="margin:0"><input type="checkbox" id="discOllamaLib"/> Include Ollama library</label>
+        </div>
+        <div class="tabs" id="discTabs"></div>
+        <div id="discResults"><div class="empty"><span class="big">⌕</span>Run a discovery to load live model metadata.</div></div>
+      </div>
+    </section>
+
+    <!-- RECOMMEND -->
+    <section class="page" id="page-recommend">
+      <div class="page-head">
+        <div><h1>Recommendations</h1><p>Deterministic, hardware-aware recommendations computed from real model sizes, per-GPU VRAM, KV-cache estimates and runtime overhead. Estimates are clearly separated from verified benchmarks.</p></div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div><label>Priority</label><select id="recPriority">
+            <option value="general">General conversation</option>
+            <option value="assistant">Personal AI assistant</option>
+            <option value="coding">Coding</option>
+            <option value="math">Mathematical reasoning</option>
+            <option value="research">Scientific research</option>
+            <option value="creative">Creative writing</option>
+            <option value="tool_calling">Tool calling</option>
+            <option value="agentic">Agentic workflows</option>
+            <option value="long_context">Long-context processing</option>
+            <option value="speed">Maximum inference speed</option>
+            <option value="intelligence">Maximum intelligence within hardware limits</option>
+          </select></div>
+          <div><label>Context length</label><input type="number" id="recContext" value="8192" min="512" step="1024"/></div>
+          <div><label>Results</label><input type="number" id="recLimit" value="8" min="1" max="20"/></div>
+          <div style="flex:0 0 auto; display:flex; align-items:flex-end"><button class="primary" onclick="App.recommend()">★ Recommend</button></div>
+        </div>
+      </div>
+      <div id="recResults" class="section-gap"><div class="empty"><span class="big">★</span>Choose a priority and generate recommendations.</div></div>
+    </section>
+
+    <!-- INSTALLED -->
+    <section class="page" id="page-installed">
+      <div class="page-head">
+        <div><h1>Installed Models</h1><p>Models available locally through Ollama, LM Studio and configured endpoints. Deletion and downloads require explicit confirmation.</p></div>
+        <button class="btn" onclick="App.loadInstalled()">↻ Refresh</button>
+      </div>
+      <div class="card section-gap" style="margin-bottom:16px">
+        <h3>Download a model</h3>
+        <div class="row">
+          <div><label>Source</label><select id="dlSource"><option value="ollama">Ollama pull</option><option value="huggingface">Hugging Face file</option></select></div>
+          <div><label>Model / Repo</label><input id="dlTarget" placeholder="e.g. qwen2.5:7b  or  Qwen/Qwen2.5-7B-Instruct-GGUF"/></div>
+        </div>
+        <div class="row" id="dlHfRow" style="display:none">
+          <div><label>Filename (HF)</label><input id="dlFilename" placeholder="e.g. qwen2.5-7b-instruct-q4_k_m.gguf"/></div>
+        </div>
+        <button class="primary" onclick="App.startDownload()">↓ Download (asks confirmation)</button>
+        <div id="dlProgress" style="margin-top:12px"></div>
+      </div>
+      <div id="installedList"><div class="empty"><span class="big">▤</span>Loading installed models…</div></div>
+    </section>
+
+    <!-- BENCHMARK -->
+    <section class="page" id="page-benchmark">
+      <div class="page-head">
+        <div><h1>Benchmark</h1><p>Execute real streaming inference and measure cold/warm load, TTFT, prompt processing, generation speed, and per-GPU telemetry. Unsupported metrics are marked unavailable.</p></div>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Configuration</h3>
+          <div class="field"><label>Model</label><input id="benchModel" placeholder="model name (see Installed Models)"/></div>
+          <div class="row">
+            <div><label>Backend</label><select id="benchBackend"><option value="ollama">Ollama</option><option value="openai">OpenAI-compatible</option></select></div>
+            <div><label>Profile</label><select id="benchProfile"><option value="quick">Quick</option><option value="standard" selected>Standard</option><option value="extended">Extended</option><option value="custom">Custom</option></select></div>
+          </div>
+          <div class="row">
+            <div><label>Max tokens</label><input type="number" id="benchMaxTok" value="200"/></div>
+            <div><label>Context</label><input type="number" id="benchCtx" value="4096"/></div>
+            <div><label>Trials</label><input type="number" id="benchTrials" value="2"/></div>
+          </div>
+          <div class="row">
+            <div><label>Temperature</label><input type="number" id="benchTemp" value="0.7" step="0.1"/></div>
+            <div><label>Base URL</label><input id="benchUrl" value="http://localhost:11434"/></div>
+          </div>
+          <button class="primary" onclick="App.startBenchmark()">⚡ Run Benchmark</button>
+        </div>
+        <div class="card">
+          <h3>Live Execution</h3>
+          <div id="benchLive"><div class="empty"><span class="big">⚡</span>No benchmark running.</div></div>
+        </div>
+      </div>
+      <div class="card section-gap">
+        <h3>Results</h3>
+        <div id="benchResult"><div class="empty">Run a benchmark to see measured metrics.</div></div>
+      </div>
+    </section>
+
+    <!-- CAPABILITIES -->
+    <section class="page" id="page-capabilities">
+      <div class="page-head">
+        <div><h1>Capability Tests</h1><p>Deterministic capability suite with validated answers and sandboxed code execution. Subjective tests are explicitly labeled and never mixed into objective scores.</p></div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div><label>Model</label><input id="capModel" placeholder="model name"/></div>
+          <div><label>Backend</label><select id="capBackend"><option value="ollama">Ollama</option><option value="openai">OpenAI-compatible</option></select></div>
+          <div style="flex:0 0 auto; display:flex; align-items:flex-end"><button class="primary" onclick="App.startCapabilities()">◎ Run Suite</button></div>
+        </div>
+        <div class="pill-row" id="capCategories" style="margin-top:10px"></div>
+      </div>
+      <div class="card section-gap"><h3>Results</h3><div id="capResult"><div class="empty">Run the suite to see per-category scores.</div></div></div>
+    </section>
+
+    <!-- QUEUE -->
+    <section class="page" id="page-queue">
+      <div class="page-head">
+        <div><h1>Multi-Model Queue</h1><p>Queue multiple models/quantizations under identical prompts and settings. Supports pause, resume, cancel and failure recovery.</p></div>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>New Queue</h3>
+          <div class="field"><label>Name</label><input id="queueName" value="My queue"/></div>
+          <div class="field"><label>Models (one per line)</label><textarea id="queueModels" rows="5" placeholder="model-a&#10;model-b"></textarea></div>
+          <div class="row">
+            <div><label>Backend</label><select id="queueBackend"><option value="ollama">Ollama</option><option value="openai">OpenAI-compatible</option></select></div>
+            <div><label>Mode</label><select id="queueMode"><option value="quick">Quick</option><option value="standard" selected>Standard</option><option value="extended">Extended</option></select></div>
+            <div><label>Trials</label><input type="number" id="queueTrials" value="2"/></div>
+          </div>
+          <label class="check"><input type="checkbox" id="queueCap"/> Also run capability suite</label>
+          <button class="primary" onclick="App.createQueue()">≡ Start Queue</button>
+        </div>
+        <div class="card">
+          <h3>Active / Recent Queues</h3>
+          <div id="queueList"><div class="empty">No queues yet.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAB -->
+    <section class="page" id="page-lab">
+      <div class="page-head">
+        <div><h1>Optimization Laboratory</h1><p>Benchmark different configurations of the same model (context sizes, multi-GPU strategies, etc.) and find the best measured configuration. Does not modify drivers or global config.</p></div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div><label>Model</label><input id="labModel" placeholder="model name"/></div>
+          <div><label>Backend</label><select id="labBackend"><option value="ollama">Ollama</option><option value="openai">OpenAI-compatible</option></select></div>
+          <div style="flex:0 0 auto; display:flex; align-items:flex-end"><button class="primary" onclick="App.startOptimize()">⚗ Run Optimization</button></div>
+        </div>
+      </div>
+      <div class="card section-gap"><h3>Results</h3><div id="labResult"><div class="empty">Run the lab to compare configurations.</div></div></div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section class="page" id="page-leaderboard">
+      <div class="page-head">
+        <div><h1>Leaderboards</h1><p>Local rankings from measured results only. Untested models appear separately as candidates, never as ranked winners.</p></div>
+        <button class="btn" onclick="App.loadLeaderboard()">↻ Refresh</button>
+      </div>
+      <div class="tabs" id="lbTabs"></div>
+      <div id="lbBody"><div class="empty"><span class="big">♛</span>Loading leaderboards…</div></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="page" id="page-history">
+      <div class="page-head">
+        <div><h1>Benchmark History</h1><p>Persistent record of every benchmark run with configuration fingerprints. Export to JSON or CSV.</p></div>
+        <div class="row" style="flex:0 0 auto">
+          <button class="btn" onclick="App.exportData('json')">↓ Export JSON</button>
+          <button class="btn" onclick="App.exportData('csv')">↓ Export CSV</button>
+        </div>
+      </div>
+      <div class="card"><div id="historyList"><div class="empty">Loading history…</div></div></div>
+    </section>
+
+    <!-- DIAGNOSTICS -->
+    <section class="page" id="page-diagnostics">
+      <div class="page-head">
+        <div><h1>Diagnostics</h1><p>Application, backend, source connectivity and runtime status.</p></div>
+        <button class="btn" onclick="App.loadDiagnostics()">↻ Refresh</button>
+      </div>
+      <div id="diagBody"><div class="empty">Loading diagnostics…</div></div>
+    </section>
+  </main>
+</div>
+<div class="toast-wrap" id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>
